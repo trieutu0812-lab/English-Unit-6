@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiếng Anh 8 - Unit 6: Lifestyles (Interactive Learning Game)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans (hỗ trợ tiếng Việt đẹp) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            teal: '#0d9488',
+                            tealLight: '#ccfbf1',
+                            indigo: '#4f46e5',
+                            indigoLight: '#e0e7ff',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0fdfa 0%, #eef2ff 100%); min-height: 100vh; }
+        /* Flashcard 3D Flip */
+        .perspective { perspective: 1000px; }
+        .flip-card-inner { transition: transform 0.6s; transform-style: preserve-3d; position: relative; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .flip-card-back { transform: rotateY(180deg); }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+        /* Pop animation */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: popIn 0.3s ease-out forwards; }
+        /* Confetti canvas */
+        #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+        /* Highlight word in context */
+        .ctx-word {
+            background-color: #ccfbf1;
+            color: #0f766e;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid #0d9488;
+        }
+        .ctx-word:hover { background-color: #0d9488; color: white; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- HEADER / TOP BAR -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight">Unit 6: Lifestyles</h1>
+                    <p class="text-xs text-slate-500 font-medium">Tiếng Anh 8 • Global Success</p>
+                </div>
+            </div>
+
+            <!-- Stats & Sound -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="hidden sm:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full">
+                    <span class="text-xs font-semibold text-slate-600">Tiến độ:</span>
+                    <div class="w-24 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="globalProgressBar" class="h-full bg-gradient-to-r from-teal-500 to-indigo-500 transition-all duration-500" style="width: 5%"></div>
+                    </div>
+                    <span id="globalProgressText" class="text-xs font-bold text-indigo-600">5%</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shadow-sm">
+                    <i class="fa-solid fa-star text-amber-500 text-sm"></i>
+                    <span id="xpDisplay" class="font-extrabold text-sm text-amber-700">0 XP</span>
+                </div>
+
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Bật/Tắt âm thanh" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN NAVIGATION TABS -->
+        <div class="max-w-6xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto pb-2 pt-1">
+            <button onclick="switchMainTab('vocab')" id="tab-vocab" class="main-tab flex-1 min-w-[140px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition bg-gradient-to-r from-teal-600 to-indigo-600 text-white shadow-md">
+                <i class="fa-solid fa-book-open"></i> <span>1. Từ vựng</span>
+            </button>
+            <button onclick="switchMainTab('grammar')" id="tab-grammar" class="main-tab flex-1 min-w-[140px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                <i class="fa-solid fa-lightbulb"></i> <span>2. Ngữ pháp</span>
+            </button>
+            <button onclick="switchMainTab('test')" id="tab-test" class="main-tab flex-1 min-w-[140px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                <i class="fa-solid fa-file-pen"></i> <span>3. Đề kiểm tra 601</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 py-6 pb-20">
+
+        <!-- ========================================================= -->
+        <!-- PHẦN 1: GIẢI THÍCH TỪ VỰNG -->
+        <!-- ========================================================= -->
+        <section id="section-vocab" class="animate-pop space-y-6">
+            <!-- Sub-navigation for Vocab -->
+            <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+                <button onclick="switchVocabSub('context')" id="vsub-context" class="vsub-btn px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 text-white transition">
+                    <i class="fa-solid fa-comments mr-1.5"></i>1. Khám phá Context
+                </button>
+                <button onclick="switchVocabSub('explorer')" id="vsub-explorer" class="vsub-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-layer-group mr-1.5"></i>2. Giải thích & Flashcard
+                </button>
+                <button onclick="switchVocabSub('games')" id="vsub-games" class="vsub-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i>3. Game sắp xếp & nối từ
+                </button>
+                <button onclick="switchVocabSub('quiz')" id="vsub-quiz" class="vsub-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-circle-question mr-1.5"></i>4. Quick Quiz (10 câu)
+                </button>
+            </div>
+
+            <!-- 1.1 Context Discovery -->
+            <div id="vocab-context" class="vsub-panel space-y-5">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="text-xl font-bold text-slate-900"><i class="fa-solid fa-sparkles text-teal-500 mr-2"></i>Khám phá từ vựng qua ngữ cảnh (Context Discovery)</h2>
+                        <span class="text-xs font-semibold bg-teal-50 text-teal-700 px-3 py-1 rounded-full">Nhấn vào từ màu xanh để xem nghĩa!</span>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-teal-50/70 to-indigo-50/70 p-5 rounded-2xl border border-teal-100 leading-relaxed text-base text-slate-700 space-y-4">
+                        <p>
+                            <strong>Mai:</strong> Hi Nam! Our grandparents had a very <span class="ctx-word" onclick="showWordPopup('traditional', 'adjective', 'truyền thống', 'traditional lifestyle: lối sống truyền thống')">traditional</span> <span class="ctx-word" onclick="showWordPopup('lifestyle', 'noun', 'lối sống', 'have a healthy lifestyle: có lối sống lành mạnh')">lifestyle</span>. They used to wake up early, cook meals together, and spend time talking in the evening.
+                        </p>
+                        <p>
+                            <strong>Nam:</strong> That sounds peaceful! Today, our <span class="ctx-word" onclick="showWordPopup('modern', 'adjective', 'hiện đại', 'modern lifestyle: lối sống hiện đại')">modern</span> life is more <span class="ctx-word" onclick="showWordPopup('convenient', 'adjective', 'tiện lợi / thuận tiện', 'Technology makes life more convenient.')">convenient</span> because of <span class="ctx-word" onclick="showWordPopup('technology', 'noun', 'công nghệ', 'use technology: sử dụng công nghệ')">technology</span> and smartphones. However, many teenagers spend too much <span class="ctx-word" onclick="showWordPopup('screen time', 'noun', 'thời gian dùng màn hình', 'limit our screen time: hạn chế thời gian nhìn màn hình')">screen time</span> on <span class="ctx-word" onclick="showWordPopup('social media', 'noun', 'mạng xã hội', 'spend time on social media')">social media</span>.
+                        </p>
+                        <p>
+                            <strong>Mai:</strong> True! If we want to stay <span class="ctx-word" onclick="showWordPopup('healthy', 'adjective', 'khỏe mạnh, lành mạnh', 'stay healthy: giữ gìn sức khỏe')">healthy</span>, we should have a <span class="ctx-word" onclick="showWordPopup('balanced diet', 'noun phrase', 'chế độ ăn cân bằng', 'eat a balanced diet')">balanced diet</span>, avoid <span class="ctx-word" onclick="showWordPopup('junk food', 'noun', 'đồ ăn vặt không tốt', 'Eating too much junk food is unhealthy.')">junk food</span>, and do regular <span class="ctx-word" onclick="showWordPopup('physical activity', 'noun', 'hoạt động thể chất', 'go jogging, play sports')">physical activity</span>.
+                        </p>
+                        <p>
+                            <strong>Nam:</strong> I agree! Good <span class="ctx-word" onclick="showWordPopup('habit', 'noun', 'thói quen', 'daily habits: thói quen hằng ngày')">habits</span> help us <span class="ctx-word" onclick="showWordPopup('improve', 'verb', 'cải thiện', 'improve our health: cải thiện sức khỏe')">improve</span> our fitness and reduce stress. I will go jogging with my family every weekend!
+                        </p>
+                    </div>
+
+                    <!-- Inline Popup Box -->
+                    <div id="wordPopup" class="hidden mt-4 p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 animate-pop">
+                        <div>
+                            <span id="wpWord" class="text-lg font-extrabold text-teal-300"></span>
+                            <span id="wpType" class="ml-2 text-xs bg-slate-700 px-2 py-0.5 rounded-full text-slate-200 italic"></span>
+                            <p id="wpMeaning" class="text-sm font-semibold mt-1"></p>
+                            <p id="wpExample" class="text-xs text-slate-300 mt-0.5"></p>
+                        </div>
+                        <button onclick="document.getElementById('wordPopup').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.2 Vocabulary Explorer & Flashcards -->
+            <div id="vocab-explorer" class="vsub-panel hidden space-y-6">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <h2 class="text-xl font-bold text-slate-900"><i class="fa-solid fa-book text-indigo-500 mr-2"></i>Hệ thống từ vựng Unit 6 (6 Nhóm chủ đề)</h2>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="toggleCoreFilter()" id="coreFilterBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+                                <i class="fa-solid fa-star mr-1"></i> Chỉ hiện từ cốt lõi ưu tiên
+                            </button>
+                            <button onclick="toggleFlashcardMode()" id="flashcardToggleBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                                <i class="fa-solid fa-rotate mr-1"></i> Chế độ Flashcard
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Topic filter pills -->
+                    <div id="topicPills" class="flex flex-wrap gap-2 mb-5"></div>
+
+                    <!-- Word Table / Cards View -->
+                    <div id="vocabListView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+                    <!-- Flashcard View -->
+                    <div id="vocabFlashcardView" class="hidden max-w-md mx-auto py-4">
+                        <div class="perspective cursor-pointer" onclick="this.classList.toggle('flipped')" id="mainFlashcard">
+                            <div class="flip-card flip-card-inner w-full h-56 rounded-3xl shadow-lg">
+                                <!-- Front -->
+                                <div class="flip-card-front absolute inset-0 bg-gradient-to-br from-teal-500 to-indigo-600 text-white rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                                    <span id="fcGroup" class="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full mb-3"></span>
+                                    <h3 id="fcWord" class="text-3xl font-extrabold">lifestyle</h3>
+                                    <p id="fcType" class="text-sm text-teal-100 italic mt-1">(noun)</p>
+                                    <p class="text-xs text-white/70 mt-4"><i class="fa-solid fa-hand-pointer mr-1"></i>Chạm để lật xem nghĩa</p>
+                                </div>
+                                <!-- Back -->
+                                <div class="flip-card-back absolute inset-0 bg-white border-2 border-indigo-200 text-slate-800 rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                                    <h4 id="fcMeaning" class="text-2xl font-extrabold text-indigo-700 mb-2">lối sống</h4>
+                                    <p id="fcExample" class="text-sm text-slate-600 italic bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm"><i class="fa-solid fa-chevron-left mr-1"></i> Trước</button>
+                            <span id="fcCounter" class="text-sm font-bold text-slate-500">1 / 12</span>
+                            <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Tiếp <i class="fa-solid fa-chevron-right ml-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Patterns Table -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-3"><i class="fa-solid fa-puzzle-piece text-teal-500 mr-2"></i>Word Patterns cần nhớ</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700">
+                                    <th class="p-3 rounded-tl-xl font-bold">Word Pattern</th>
+                                    <th class="p-3 rounded-tr-xl font-bold">Ví dụ minh họa</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="p-3 font-semibold text-teal-700">live + adverb</td><td class="p-3">live comfortably (sống thoải mái)</td></tr>
+                                <tr><td class="p-3 font-semibold text-teal-700">have + noun</td><td class="p-3">have a healthy lifestyle (có lối sống lành mạnh)</td></tr>
+                                <tr><td class="p-3 font-semibold text-teal-700">do + noun</td><td class="p-3">do exercise, do household chores</td></tr>
+                                <tr><td class="p-3 font-semibold text-teal-700">spend + time + V-ing</td><td class="p-3">spend time reading / playing sports</td></tr>
+                                <tr><td class="p-3 font-semibold text-teal-700">be + adjective</td><td class="p-3">be healthy, be active, be convenient</td></tr>
+                                <tr><td class="p-3 font-semibold text-teal-700">help + O + V</td><td class="p-3">help people save time</td></tr>
+                                <tr><td class="p-3 font-semibold text-teal-700">be good/bad for + noun</td><td class="p-3">be good for your health</td></tr>
+                                <tr><td class="p-3 font-semibold text-teal-700">prefer A to B</td><td class="p-3">prefer cycling to driving</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.3 Mini-games: Word Scramble & Matching -->
+            <div id="vocab-games" class="vsub-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Word Scramble -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-shuffle text-indigo-500 mr-2"></i>Mini-game 1: Sắp xếp chữ cái</h3>
+                        <span id="scrambleScore" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">0 / 8</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-4">Gợi ý nghĩa: <strong id="scrambleHint" class="text-teal-700"></strong></p>
+
+                    <div id="scrambleLetters" class="flex flex-wrap gap-2 justify-center my-4 min-h-[56px]"></div>
+                    <div class="flex gap-2 mt-2">
+                        <input id="scrambleInput" type="text" placeholder="Nhập từ đúng..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold uppercase tracking-wide">
+                        <button onclick="checkScramble()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">Kiểm tra</button>
+                    </div>
+                    <div id="scrambleFeedback" class="mt-3 text-sm font-semibold min-h-[24px]"></div>
+                    <button onclick="nextScramble()" class="mt-auto self-end text-xs font-bold text-slate-500 hover:text-indigo-600 pt-2">Từ tiếp theo <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+
+                <!-- Matching Game -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-link text-teal-500 mr-2"></i>Mini-game 2: Nối từ với nghĩa</h3>
+                        <button onclick="initMatchingGame()" class="text-xs font-bold text-teal-600 hover:underline"><i class="fa-solid fa-rotate-right mr-1"></i>Chơi lại</button>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Chọn 1 từ tiếng Anh ở cột trái và nghĩa tương ứng ở cột phải.</p>
+                    <div class="grid grid-cols-2 gap-3" id="matchingGrid">
+                        <div id="matchEnCol" class="space-y-2"></div>
+                        <div id="matchViCol" class="space-y-2"></div>
+                    </div>
+                    <div id="matchFeedback" class="mt-3 text-sm font-semibold text-center min-h-[24px]"></div>
+                </div>
+            </div>
+
+            <!-- 1.4 Vocab Quick Quiz -->
+            <div id="vocab-quiz" class="vsub-panel hidden">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 max-w-3xl mx-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-slate-900"><i class="fa-solid fa-bolt text-amber-500 mr-2"></i>Vocabulary Quick Quiz (10 câu)</h3>
+                        <span id="vqScore" class="text-xs font-bold bg-amber-50 text-amber-700 px-3 py-1 rounded-full">Đúng: 0/10</span>
+                    </div>
+                    <div id="vocabQuizContainer" class="space-y-5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PHẦN 2: GIẢI THÍCH NGỮ PHÁP -->
+        <!-- ========================================================= -->
+        <section id="section-grammar" class="hidden animate-pop space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Card 1: Future Simple -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-extrabold">1</div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900">Future Simple</h2>
+                            <p class="text-xs font-semibold text-teal-600">Thì tương lai đơn (will + V)</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-50/70 p-4 rounded-2xl border border-teal-100 text-sm space-y-1.5">
+                        <p class="font-bold text-teal-900">A. Context – Khám phá ngữ pháp:</p>
+                        <p><strong>Nam:</strong> What <mark class="bg-teal-200 px-1 rounded">will</mark> you do this weekend?</p>
+                        <p><strong>Minh:</strong> I <mark class="bg-teal-200 px-1 rounded">will visit</mark> my grandparents. I think I <mark class="bg-teal-200 px-1 rounded">will help</mark> them clean the garden.</p>
+                        <p><strong>Nam:</strong> <mark class="bg-teal-200 px-1 rounded">Will</mark> you go there by bus?</p>
+                        <p><strong>Minh:</strong> No, I <mark class="bg-teal-200 px-1 rounded">won't</mark>. My father will drive me there.</p>
+                        <button onclick="this.nextElementSibling.classList.toggle('hidden')" class="mt-2 text-xs font-bold text-teal-700 underline">Xem đáp án câu hỏi khám phá</button>
+                        <div class="hidden mt-2 p-2.5 bg-white rounded-xl text-xs text-slate-600 border border-teal-200 space-y-1">
+                            <p>1. Các hành động xảy ra ở <strong>tương lai</strong>.</p>
+                            <p>2. Động từ sau <em>will</em> luôn <strong>giữ nguyên thể</strong>.</p>
+                            <p>3. Khi hỏi, đặt <strong>Will</strong> lên <strong>đầu câu</strong> (trước chủ ngữ).</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-sm">
+                        <p class="font-bold text-slate-800">B. Công thức (Grammar Focus):</p>
+                        <div class="grid grid-cols-1 gap-2">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><strong>(+)</strong> S + <strong>will + V</strong> (nguyên thể) <span class="text-slate-500">— I will study English tomorrow.</span></div>
+                            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><strong>(-)</strong> S + <strong>will not (won't) + V</strong> <span class="text-slate-500">— He won't play football tomorrow.</span></div>
+                            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200"><strong>(?)</strong> <strong>Will + S + V</strong>? <span class="text-slate-500">— Yes, I will. / No, I won't.</span></div>
+                        </div>
+                    </div>
+
+                    <div class="text-sm space-y-1.5">
+                        <p class="font-bold text-slate-800">C. 3 Cách dùng & Dấu hiệu:</p>
+                        <ul class="list-disc pl-5 text-slate-600 space-y-1 text-xs sm:text-sm">
+                            <li><strong>Dự đoán:</strong> I think it will rain tomorrow.</li>
+                            <li><strong>Quyết định tức thời:</strong> I'm thirsty. I will get some water.</li>
+                            <li><strong>Lời hứa/đề nghị:</strong> I will help you with your homework.</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 pt-1"><strong>Dấu hiệu:</strong> tomorrow, next week/month/year, in the future, soon.</p>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm">
+                        <p class="font-bold text-amber-800 mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>D. Lỗi thường gặp:</p>
+                        <p><span class="text-rose-600 font-bold">Sai:</span> She will <del>goes</del> to school tomorrow.</p>
+                        <p><span class="text-emerald-600 font-bold">Đúng:</span> She will <strong>go</strong> to school tomorrow.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: First Conditional -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold">2</div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900">First Conditional</h2>
+                            <p class="text-xs font-semibold text-indigo-600">Câu điều kiện loại 1 & Unless</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100 text-sm space-y-1.5">
+                        <p class="font-bold text-indigo-900">A. Context – Khám phá ngữ pháp:</p>
+                        <p>1. If it <strong>rains</strong>, I <strong>will stay</strong> at home.</p>
+                        <p>2. If I <strong>study</strong> hard, I <strong>will get</strong> good marks.</p>
+                        <p>3. If you <strong>don't hurry</strong>, you <strong>will miss</strong> the bus.</p>
+                        <button onclick="this.nextElementSibling.classList.toggle('hidden')" class="mt-2 text-xs font-bold text-indigo-700 underline">Xem đáp án câu hỏi khám phá</button>
+                        <div class="hidden mt-2 p-2.5 bg-white rounded-xl text-xs text-slate-600 border border-indigo-200 space-y-1">
+                            <p>1. Trời mưa là điều <strong>có thể xảy ra</strong>.</p>
+                            <p>2. Học chăm chỉ dẫn đến kết quả <strong>được điểm cao</strong>.</p>
+                            <p>3. Diễn tả tình huống <strong>có thể xảy ra trong tương lai</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-sm">
+                        <p class="font-bold text-slate-800">B. Công thức:</p>
+                        <div class="p-3 rounded-xl bg-indigo-600 text-white font-bold text-center shadow-sm">
+                            If + S + V(s/es), S + will + V
+                        </div>
+                        <p class="text-xs text-slate-600"><strong>C. Đổi vị trí:</strong> <em>We will stay at home if it rains.</em> (If giữa câu -> không cần dấu phẩy).</p>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm">
+                        <p class="font-bold text-rose-800 mb-1"><i class="fa-solid fa-ban mr-1"></i>D. Không dùng WILL sau IF!</p>
+                        <p><span class="text-rose-600 font-bold">Sai:</span> If I <del>will have</del> time, I will visit you.</p>
+                        <p><span class="text-emerald-600 font-bold">Đúng:</span> If I <strong>have</strong> time, I will visit you.</p>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1.5">
+                        <p class="font-bold text-slate-800">E. Unless = If ... not (Nếu ... không / Trừ khi)</p>
+                        <p>• If you <strong>don't study</strong>, you will fail. = <strong>Unless</strong> you <strong>study</strong>, you will fail.</p>
+                        <p>• If it <strong>doesn't rain</strong>, we will go out. = <strong>Unless</strong> it <strong>rains</strong>, we will go out.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini-game: Fix the Mistake -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-1"><i class="fa-solid fa-wrench text-indigo-500 mr-2"></i>Mini-game: Sửa lỗi sai ngữ pháp (Fix the Mistake)</h3>
+                <p class="text-sm text-slate-500 mb-4">Chọn câu ĐÚNG về ngữ pháp Future Simple / First Conditional:</p>
+                <div id="fixMistakeContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PHẦN 3: BÀI TẬP LUYỆN TẬP (ĐỀ KIỂM TRA 601) -->
+        <!-- ========================================================= -->
+        <section id="section-test" class="hidden animate-pop space-y-6">
+            <!-- Exam Header -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Đề kiểm tra luyện tập – Unit 6: Lifestyles</h2>
+                    <p class="text-xs text-slate-500 font-medium">Mã đề: 601 • 40 câu trắc nghiệm + 15 câu viết lại câu</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl">
+                        <i class="fa-regular fa-clock text-indigo-600"></i>
+                        <span id="examTimer" class="font-mono font-bold text-sm text-slate-800">60:00</span>
+                        <button onclick="toggleTimer()" id="timerBtn" class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-lg hover:bg-indigo-700">Bắt đầu</button>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-bold text-emerald-700">
+                        Điểm trắc nghiệm: <span id="examScore">0</span> / 40
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Filter -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterExam('ALL')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">Tất cả</button>
+                <button onclick="filterExam('I')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">I. Pronunciation (1-4)</button>
+                <button onclick="filterExam('II')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">II. Vocab & Grammar (5-16)</button>
+                <button onclick="filterExam('III')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">III. Everyday English (17-18)</button>
+                <button onclick="filterExam('IV')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">IV. Signs (19-20)</button>
+                <button onclick="filterExam('V')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">V. Cloze (21-25)</button>
+                <button onclick="filterExam('VI')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">VI. Reading (26-32)</button>
+                <button onclick="filterExam('VII')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">VII. Arrangement (33-36)</button>
+                <button onclick="filterExam('VIII')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">VIII. Transformation (37-40)</button>
+                <button onclick="filterExam('WRITING')" class="exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-indigo-600">IX. Tự luận (15 câu)</button>
+            </div>
+
+            <!-- Multiple Choice Container -->
+            <div id="examMcqContainer" class="space-y-4"></div>
+
+            <!-- Additional Practice: 15 Sentence Transformations -->
+            <div id="examWritingContainer" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-extrabold text-slate-900">VIII. Sentence Transformation – Additional Practice (15 câu)</h3>
+                    <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Viết lại câu không đổi nghĩa</span>
+                </div>
+                <div id="writingList" class="space-y-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ========================================================= -->
+    <script>
+        // --- STATE & AUDIO ---
+        let xp = 0;
+        let soundOn = true;
+        let visitedSections = new Set(['vocab']);
+        let audioCtx = null;
+
+        function playTone(freq, type = 'sine', duration = 0.12) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playCorrect() { playTone(523.25, 'sine', 0.12); setTimeout(() => playTone(659.25, 'sine', 0.18), 90); }
+        function playWrong() { playTone(220, 'triangle', 0.2); }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('soundIcon').className = soundOn ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-rose-500';
+        }
+
+        function addXP(amount) {
+            xp += amount;
+            document.getElementById('xpDisplay').textContent = xp + ' XP';
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let pct = Math.min(100, Math.round((xp / 300) * 100));
+            if (pct < 5) pct = 5;
+            document.getElementById('globalProgressBar').style.width = pct + '%';
+            document.getElementById('globalProgressText').textContent = pct + '%';
+        }
+
+        // Confetti effect
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let particles = [];
+        function fireConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: confettiCanvas.height * 0.3,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 1) * 10,
+                    color: ['#0d9488', '#4f46e5', '#f59e0b', '#10b981', '#ec4899'][Math.floor(Math.random() * 5)],
+                    size: Math.random() * 7 + 4,
+                    life: 60
+                });
+            }
+            if (particles.length <= 40) animateConfetti();
+        }
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            particles = particles.filter(p => p.life > 0);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35;
+                p.life--;
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            if (particles.length > 0) requestAnimationFrame(animateConfetti);
+        }
+
+        // --- TAB NAVIGATION ---
+        function switchMainTab(tab) {
+            visitedSections.add(tab);
+            ['vocab', 'grammar', 'test'].forEach(id => {
+                document.getElementById('section-' + id).classList.toggle('hidden', id !== tab);
+                const btn = document.getElementById('tab-' + id);
+                if (id === tab) {
+                    btn.className = 'main-tab flex-1 min-w-[140px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition bg-gradient-to-r from-teal-600 to-indigo-600 text-white shadow-md';
+                } else {
+                    btn.className = 'main-tab flex-1 min-w-[140px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+                }
+            });
+            playTone(400, 'sine', 0.06);
+        }
+
+        function switchVocabSub(sub) {
+            ['context', 'explorer', 'games', 'quiz'].forEach(id => {
+                document.getElementById('vocab-' + id).classList.toggle('hidden', id !== sub);
+                const btn = document.getElementById('vsub-' + id);
+                if (id === sub) {
+                    btn.className = 'vsub-btn px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 text-white transition';
+                } else {
+                    btn.className = 'vsub-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+                }
+            });
+        }
+
+        // Context popup
+        function showWordPopup(word, type, meaning, example) {
+            document.getElementById('wpWord').textContent = word;
+            document.getElementById('wpType').textContent = type;
+            document.getElementById('wpMeaning').textContent = 'Nghĩa: ' + meaning;
+            document.getElementById('wpExample').textContent = 'Ví dụ: ' + example;
+            document.getElementById('wordPopup').classList.remove('hidden');
+            playTone(520, 'sine', 0.08);
+        }
+
+        // --- VOCABULARY DATA ---
+        const vocabData = [
+            // Group 1
+            { g: '1. Traditional & Modern', w: 'lifestyle', t: 'noun', m: 'lối sống', e: 'Young people have different lifestyles today.', core: true },
+            { g: '1. Traditional & Modern', w: 'traditional', t: 'adj', m: 'truyền thống', e: 'Traditional lifestyles are changing.', core: true },
+            { g: '1. Traditional & Modern', w: 'modern', t: 'adj', m: 'hiện đại', e: 'Modern life is convenient.', core: true },
+            { g: '1. Traditional & Modern', w: 'habit', t: 'noun', m: 'thói quen', e: 'She has good daily habits.', core: true },
+            { g: '1. Traditional & Modern', w: 'custom', t: 'noun', m: 'phong tục', e: 'Family customs are important.', core: true },
+            { g: '1. Traditional & Modern', w: 'generation', t: 'noun', m: 'thế hệ', e: 'Different generations live together.', core: false },
+            { g: '1. Traditional & Modern', w: 'community', t: 'noun', m: 'cộng đồng', e: 'I live in a small community.', core: false },
+            { g: '1. Traditional & Modern', w: 'culture', t: 'noun', m: 'văn hóa', e: 'Vietnamese culture is rich.', core: false },
+            { g: '1. Traditional & Modern', w: 'value', t: 'noun', m: 'giá trị', e: 'Cultural values should be kept.', core: false },
+            { g: '1. Traditional & Modern', w: 'change', t: 'v/n', m: 'thay đổi', e: 'Lifestyles change over time.', core: false },
+            { g: '1. Traditional & Modern', w: 'develop', t: 'verb', m: 'phát triển', e: 'Our city develops quickly.', core: false },
+            { g: '1. Traditional & Modern', w: 'different', t: 'adj', m: 'khác nhau', e: 'They have different ideas.', core: false },
+            // Group 2
+            { g: '2. Daily Activities', w: 'wake up', t: 'verb', m: 'thức dậy', e: 'I wake up at 6 a.m.', core: true },
+            { g: '2. Daily Activities', w: 'get up', t: 'verb', m: 'ra khỏi giường', e: 'I usually get up at six.', core: false },
+            { g: '2. Daily Activities', w: 'do exercise', t: 'v phrase', m: 'tập thể dục', e: 'We should do exercise daily.', core: true },
+            { g: '2. Daily Activities', w: 'go jogging', t: 'v phrase', m: 'đi chạy bộ', e: 'He goes jogging every morning.', core: true },
+            { g: '2. Daily Activities', w: 'do household chores', t: 'v phrase', m: 'làm việc nhà', e: 'I help do household chores.', core: true },
+            { g: '2. Daily Activities', w: 'cook meals', t: 'v phrase', m: 'nấu ăn', e: 'My mom cooks delicious meals.', core: false },
+            { g: '2. Daily Activities', w: 'have meals', t: 'v phrase', m: 'ăn các bữa', e: 'My family has meals together.', core: false },
+            { g: '2. Daily Activities', w: 'spend time', t: 'v phrase', m: 'dành thời gian', e: 'Spend time with family.', core: false },
+            { g: '2. Daily Activities', w: 'relax', t: 'verb', m: 'thư giãn', e: 'Listen to music to relax.', core: true },
+            { g: '2. Daily Activities', w: 'socialize', t: 'verb', m: 'giao lưu, kết bạn', e: 'Teenagers love to socialize.', core: false },
+            { g: '2. Daily Activities', w: 'take a break', t: 'v phrase', m: 'nghỉ giải lao', e: 'You should take a break.', core: false },
+            { g: '2. Daily Activities', w: 'get enough sleep', t: 'v phrase', m: 'ngủ đủ giấc', e: 'Teenagers should get enough sleep.', core: false },
+            // Group 3
+            { g: '3. Health & Diet', w: 'healthy', t: 'adj', m: 'khỏe mạnh, lành mạnh', e: 'Exercise helps us stay healthy.', core: true },
+            { g: '3. Health & Diet', w: 'unhealthy', t: 'adj', m: 'không lành mạnh', e: 'Junk food is unhealthy.', core: true },
+            { g: '3. Health & Diet', w: 'balanced diet', t: 'n phrase', m: 'chế độ ăn cân bằng', e: 'A balanced diet is important.', core: true },
+            { g: '3. Health & Diet', w: 'nutritious', t: 'adj', m: 'bổ dưỡng', e: 'Eat nutritious food.', core: false },
+            { g: '3. Health & Diet', w: 'junk food', t: 'noun', m: 'đồ ăn vặt có hại', e: 'Avoid too much junk food.', core: true },
+            { g: '3. Health & Diet', w: 'fast food', t: 'noun', m: 'thức ăn nhanh', e: 'Fast food is convenient but unhealthy.', core: false },
+            { g: '3. Health & Diet', w: 'physical activity', t: 'noun', m: 'hoạt động thể chất', e: 'Do regular physical activity.', core: false },
+            { g: '3. Health & Diet', w: 'stress', t: 'noun', m: 'căng thẳng', e: 'Too much work causes stress.', core: false },
+            { g: '3. Health & Diet', w: 'overweight', t: 'adj', m: 'thừa cân', e: 'He may become overweight.', core: false },
+            { g: '3. Health & Diet', w: 'fitness', t: 'noun', m: 'thể lực', e: 'Running improves fitness.', core: false },
+            { g: '3. Health & Diet', w: 'energy', t: 'noun', m: 'năng lượng', e: 'Breakfast gives us energy.', core: false },
+            // Group 4
+            { g: '4. Technology', w: 'technology', t: 'noun', m: 'công nghệ', e: 'Technology makes life easier.', core: true },
+            { g: '4. Technology', w: 'device', t: 'noun', m: 'thiết bị', e: 'Electronic devices are useful.', core: true },
+            { g: '4. Technology', w: 'smartphone', t: 'noun', m: 'điện thoại thông minh', e: 'Many teens use smartphones.', core: true },
+            { g: '4. Technology', w: 'social media', t: 'noun', m: 'mạng xã hội', e: 'Limit time on social media.', core: true },
+            { g: '4. Technology', w: 'online', t: 'adj/adv', m: 'trực tuyến', e: 'Communicate online quickly.', core: true },
+            { g: '4. Technology', w: 'screen time', t: 'noun', m: 'thời gian dùng màn hình', e: 'Reduce your screen time.', core: false },
+            { g: '4. Technology', w: 'communicate', t: 'verb', m: 'giao tiếp', e: 'We communicate face to face.', core: false },
+            { g: '4. Technology', w: 'electronic', t: 'adj', m: 'điện tử', e: 'Electronic books are popular.', core: false },
+            // Group 5
+            { g: '5. Benefits & Problems', w: 'benefit', t: 'noun', m: 'lợi ích', e: 'Technology has many benefits.', core: true },
+            { g: '5. Benefits & Problems', w: 'convenient', t: 'adj', m: 'thuận tiện, tiện lợi', e: 'Online shopping is convenient.', core: true },
+            { g: '5. Benefits & Problems', w: 'improve', t: 'verb', m: 'cải thiện', e: 'Exercise improves our health.', core: true },
+            { g: '5. Benefits & Problems', w: 'save time', t: 'v phrase', m: 'tiết kiệm thời gian', e: 'Machines help save time.', core: true },
+            { g: '5. Benefits & Problems', w: 'affect', t: 'verb', m: 'ảnh hưởng', e: 'Sleep affects your mood.', core: true },
+            { g: '5. Benefits & Problems', w: 'reduce', t: 'verb', m: 'giảm', e: 'Reduce fast food intake.', core: false },
+            // Group 6
+            { g: '6. Useful Adjectives', w: 'active', t: 'adj', m: 'năng động', e: 'Have an active lifestyle.', core: false },
+            { g: '6. Useful Adjectives', w: 'passive', t: 'adj', m: 'thụ động', e: 'Don\'t be passive.', core: false },
+            { g: '6. Useful Adjectives', w: 'peaceful', t: 'adj', m: 'yên bình', e: 'A peaceful countryside.', core: false },
+            { g: '6. Useful Adjectives', w: 'stressful', t: 'adj', m: 'căng thẳng', e: 'Modern life can be stressful.', core: false },
+            { g: '6. Useful Adjectives', w: 'environmentally friendly', t: 'adj', m: 'thân thiện môi trường', e: 'Cycling is environmentally friendly.', core: false },
+            { g: '6. Useful Adjectives', w: 'time-consuming', t: 'adj', m: 'tốn thời gian', e: 'Hand-washing is time-consuming.', core: false },
+        ];
+
+        let activeTopic = 'ALL';
+        let coreOnly = false;
+        let flashcardMode = false;
+        let fcIndex = 0;
+
+        function getFilteredVocab() {
+            return vocabData.filter(item => {
+                if (coreOnly && !item.core) return false;
+                if (activeTopic !== 'ALL' && item.g !== activeTopic) return false;
+                return true;
+            });
+        }
+
+        function renderTopicPills() {
+            const groups = ['ALL', ...new Set(vocabData.map(v => v.g))];
+            document.getElementById('topicPills').innerHTML = groups.map(g => {
+                const label = g === 'ALL' ? 'Tất cả nhóm' : g;
+                const active = activeTopic === g;
+                return `<button onclick="activeTopic='${g}'; fcIndex=0; renderTopicPills(); renderVocab();" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${label}</button>`;
+            }).join('');
+        }
+
+        function toggleCoreFilter() {
+            coreOnly = !coreOnly;
+            fcIndex = 0;
+            const btn = document.getElementById('coreFilterBtn');
+            btn.className = coreOnly
+                ? 'px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-500 bg-amber-500 text-white transition'
+                : 'px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
+            renderVocab();
+        }
+
+        function toggleFlashcardMode() {
+            flashcardMode = !flashcardMode;
+            document.getElementById('vocabListView').classList.toggle('hidden', flashcardMode);
+            document.getElementById('vocabFlashcardView').classList.toggle('hidden', !flashcardMode);
+            document.getElementById('flashcardToggleBtn').innerHTML = flashcardMode
+                ? '<i class="fa-solid fa-list mr-1"></i> Xem danh sách'
+                : '<i class="fa-solid fa-rotate mr-1"></i> Chế độ Flashcard';
+            renderVocab();
+        }
+
+        function renderVocab() {
+            const list = getFilteredVocab();
+            if (!flashcardMode) {
+                document.getElementById('vocabListView').innerHTML = list.map(item => `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-md transition">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="font-extrabold text-slate-900 text-base">${item.w}</span>
+                                <span class="text-xs italic text-slate-500 ml-1">(${item.t})</span>
+                            </div>
+                            ${item.core ? '<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">★ Cốt lõi</span>' : ''}
+                        </div>
+                        <p class="text-sm font-bold text-teal-700 mt-1">${item.m}</p>
+                        <p class="text-xs text-slate-500 italic mt-1">"${item.e}"</p>
+                    </div>
+                `).join('');
+            } else {
+                if (list.length === 0) return;
+                if (fcIndex >= list.length) fcIndex = 0;
+                const item = list[fcIndex];
+                document.getElementById('mainFlashcard').classList.remove('flipped');
+                document.getElementById('fcGroup').textContent = item.g;
+                document.getElementById('fcWord').textContent = item.w;
+                document.getElementById('fcType').textContent = `(${item.t})`;
+                document.getElementById('fcMeaning').textContent = item.m;
+                document.getElementById('fcExample').textContent = `"${item.e}"`;
+                document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${list.length}`;
+            }
+        }
+        function nextFlashcard() { const l = getFilteredVocab(); fcIndex = (fcIndex + 1) % l.length; renderVocab(); }
+        function prevFlashcard() { const l = getFilteredVocab(); fcIndex = (fcIndex - 1 + l.length) % l.length; renderVocab(); }
+
+        // --- MINI-GAME 1: WORD SCRAMBLE ---
+        const scrambleWords = [
+            { w: 'LIFESTYLE', h: 'Lối sống' },
+            { w: 'TRADITIONAL', h: 'Truyền thống' },
+            { w: 'BALANCED', h: 'Cân bằng' },
+            { w: 'CONVENIENT', h: 'Thuận tiện, tiện lợi' },
+            { w: 'EXERCISE', h: 'Thể dục' },
+            { w: 'HEALTHY', h: 'Khỏe mạnh, lành mạnh' },
+            { w: 'TECHNOLOGY', h: 'Công nghệ' },
+            { w: 'SOCIALIZE', h: 'Giao lưu, kết bạn' }
+        ];
+        let scIdx = 0, scCorrect = 0;
+        function shuffleStr(s) { return s.split('').sort(() => Math.random() - 0.5); }
+        function renderScramble() {
+            const cur = scrambleWords[scIdx];
+            document.getElementById('scrambleHint').textContent = cur.h;
+            document.getElementById('scrambleScore').textContent = `${scCorrect} / ${scrambleWords.length}`;
+            const letters = shuffleStr(cur.w);
+            document.getElementById('scrambleLetters').innerHTML = letters.map(l =>
+                `<span class="w-9 h-10 rounded-xl bg-indigo-100 text-indigo-800 font-extrabold flex items-center justify-center shadow-sm border border-indigo-200">${l}</span>`
+            ).join('');
+            document.getElementById('scrambleInput').value = '';
+            document.getElementById('scrambleFeedback').textContent = '';
+        }
+        function checkScramble() {
+            const val = document.getElementById('scrambleInput').value.trim().toUpperCase();
+            const cur = scrambleWords[scIdx];
+            if (val === cur.w) {
+                scCorrect++;
+                document.getElementById('scrambleFeedback').innerHTML = `<span class="text-emerald-600"><i class="fa-solid fa-check-circle mr-1"></i>Chính xác! +10 XP</span>`;
+                document.getElementById('scrambleScore').textContent = `${scCorrect} / ${scrambleWords.length}`;
+                playCorrect(); addXP(10); fireConfetti();
+            } else {
+                document.getElementById('scrambleFeedback').innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-circle-xmark mr-1"></i>Chưa đúng, thử lại nhé!</span>`;
+                playWrong();
+            }
+        }
+        function nextScramble() { scIdx = (scIdx + 1) % scrambleWords.length; renderScramble(); }
+
+        // --- MINI-GAME 2: MATCHING ---
+        const matchPairs = [
+            { en: 'habit', vi: 'thói quen' },
+            { en: 'custom', vi: 'phong tục' },
+            { en: 'junk food', vi: 'đồ ăn vặt có hại' },
+            { en: 'improve', vi: 'cải thiện' },
+            { en: 'save time', vi: 'tiết kiệm thời gian' },
+            { en: 'reduce', vi: 'giảm' }
+        ];
+        let selEn = null, matchedCount = 0;
+        function initMatchingGame() {
+            selEn = null; matchedCount = 0;
+            document.getElementById('matchFeedback').textContent = '';
+            const viShuffled = [...matchPairs].sort(() => Math.random() - 0.5);
+            document.getElementById('matchEnCol').innerHTML = matchPairs.map(p =>
+                `<button onclick="selectMatchEn(this, '${p.en}')" class="match-en w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold text-sm transition">${p.en}</button>`
+            ).join('');
+            document.getElementById('matchViCol').innerHTML = viShuffled.map(p =>
+                `<button onclick="selectMatchVi(this, '${p.en}')" class="match-vi w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 font-semibold text-sm transition">${p.vi}</button>`
+            ).join('');
+        }
+        function selectMatchEn(btn, key) {
+            if (btn.disabled) return;
+            document.querySelectorAll('.match-en').forEach(b => b.classList.remove('ring-2', 'ring-teal-500', 'bg-teal-100'));
+            btn.classList.add('ring-2', 'ring-teal-500', 'bg-teal-100');
+            selEn = { btn, key };
+        }
+        function selectMatchVi(btn, key) {
+            if (btn.disabled || !selEn) return;
+            if (selEn.key === key) {
+                selEn.btn.disabled = true; btn.disabled = true;
+                selEn.btn.className = 'match-en w-full p-2.5 rounded-xl border border-emerald-300 bg-emerald-100 text-emerald-800 font-bold text-sm opacity-75';
+                btn.className = 'match-vi w-full p-2.5 rounded-xl border border-emerald-300 bg-emerald-100 text-emerald-800 font-semibold text-sm opacity-75';
+                selEn = null; matchedCount++;
+                playCorrect(); addXP(5);
+                if (matchedCount === matchPairs.length) {
+                    document.getElementById('matchFeedback').innerHTML = '<span class="text-emerald-600">Tuyệt vời! Bạn đã nối đúng tất cả! +15 XP</span>';
+                    addXP(15); fireConfetti();
+                }
+            } else {
+                playWrong();
+                document.getElementById('matchFeedback').innerHTML = '<span class="text-rose-500">Chưa khớp! Thử lại nhé.</span>';
+            }
+        }
+
+        // --- VOCAB QUICK QUIZ (10 Qs) ---
+        const vocabQuizData = [
+            { q: '1. Having a healthy ______ helps us stay energetic.', opts: ['lifestyle', 'device', 'screen', 'problem'], a: 0, exp: 'healthy lifestyle = lối sống lành mạnh.' },
+            { q: '2. My family always ______ household chores together.', opts: ['makes', 'does', 'takes', 'plays'], a: 1, exp: 'Cụm từ cố định: do household chores.' },
+            { q: '3. Many teens spend too much time ______ social media.', opts: ['in', 'at', 'on', 'to'], a: 2, exp: 'Cụm từ: spend time on social media.' },
+            { q: '4. Eating a ______ diet is good for your health.', opts: ['balanced', 'stressful', 'passive', 'expensive'], a: 0, exp: 'balanced diet = chế độ ăn cân bằng.' },
+            { q: '5. Online shopping is very ______ because it saves time.', opts: ['convenient', 'overweight', 'unhealthy', 'bad'], a: 0, exp: 'convenient = thuận tiện, tiện lợi.' },
+            { q: '6. Eating too much ______ food is bad for our fitness.', opts: ['nutritious', 'junk', 'healthy', 'simple'], a: 1, exp: 'junk food = đồ ăn vặt không tốt cho sức khỏe.' },
+            { q: '7. Technology helps us ______ time and connect easily.', opts: ['waste', 'save', 'reduce', 'affect'], a: 1, exp: 'save time = tiết kiệm thời gian.' },
+            { q: '8. Teenagers should ______ enough sleep every night.', opts: ['get', 'do', 'make', 'go'], a: 0, exp: 'get enough sleep = ngủ đủ giấc.' },
+            { q: '9. I prefer cycling ______ driving to school.', opts: ['than', 'for', 'to', 'with'], a: 2, exp: 'Cấu trúc: prefer A to B.' },
+            { q: '10. Regular exercise can ______ our health.', opts: ['improve', 'waste', 'stress', 'break'], a: 0, exp: 'improve our health = cải thiện sức khỏe.' }
+        ];
+        let vqRight = 0;
+        function renderVocabQuiz() {
+            document.getElementById('vocabQuizContainer').innerHTML = vocabQuizData.map((item, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+                    <p class="font-bold text-slate-800 mb-3 text-sm sm:text-base">${item.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <button onclick="answerVq(${idx}, ${oi}, this)" class="vq-btn-${idx} text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 text-sm font-medium transition">${opt}</button>
+                        `).join('')}
+                    </div>
+                    <p id="vq-exp-${idx}" class="hidden mt-2 text-xs font-semibold p-2 rounded-lg"></p>
+                </div>
+            `).join('');
+        }
+        function answerVq(idx, oi, btn) {
+            const buttons = document.querySelectorAll(`.vq-btn-${idx}`);
+            buttons.forEach(b => b.disabled = true);
+            const item = vocabQuizData[idx];
+            const expEl = document.getElementById(`vq-exp-${idx}`);
+            expEl.classList.remove('hidden');
+            if (oi === item.a) {
+                btn.className = `vq-btn-${idx} text-left px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-sm font-bold`;
+                expEl.className = 'mt-2 text-xs font-semibold p-2 rounded-lg bg-emerald-50 text-emerald-700';
+                expEl.innerHTML = `<i class="fa-solid fa-check mr-1"></i>Đúng! ${item.exp}`;
+                vqRight++; document.getElementById('vqScore').textContent = `Đúng: ${vqRight}/10`;
+                playCorrect(); addXP(5);
+            } else {
+                btn.className = `vq-btn-${idx} text-left px-3.5 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 text-sm font-bold`;
+                buttons[item.a].className = `vq-btn-${idx} text-left px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-sm font-bold`;
+                expEl.className = 'mt-2 text-xs font-semibold p-2 rounded-lg bg-rose-50 text-rose-700';
+                expEl.innerHTML = `<i class="fa-solid fa-xmark mr-1"></i>Sai! ${item.exp}`;
+                playWrong();
+            }
+        }
+
+        // --- GRAMMAR MINI-GAME: FIX THE MISTAKE ---
+        const fixMistakeData = [
+            { a: 'She will goes to school tomorrow.', b: 'She will go to school tomorrow.', correct: 1, exp: 'Sau will dùng động từ nguyên thể (go).' },
+            { a: 'If I have time, I will visit you.', b: 'If I will have time, I will visit you.', correct: 0, exp: 'Không dùng will trong mệnh đề If!' },
+            { a: 'Unless he hurries, he will miss the bus.', b: 'Unless he doesn\'t hurry, he will miss the bus.', correct: 0, exp: 'Unless đã mang nghĩa phủ định (If...not).' },
+            { a: 'Will you join the club?', b: 'Do you will join the club?', correct: 0, exp: 'Câu nghi vấn Future Simple đảo Will lên đầu câu.' }
+        ];
+        function renderFixMistake() {
+            document.getElementById('fixMistakeContainer').innerHTML = fixMistakeData.map((item, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                    <span class="text-xs font-bold text-slate-400">Cặp câu ${idx + 1}</span>
+                    <button onclick="checkFix(${idx}, 0, this)" class="fix-btn-${idx} w-full text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 text-sm font-medium transition">A. ${item.a}</button>
+                    <button onclick="checkFix(${idx}, 1, this)" class="fix-btn-${idx} w-full text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 text-sm font-medium transition">B. ${item.b}</button>
+                    <p id="fix-exp-${idx}" class="hidden text-xs font-semibold"></p>
+                </div>
+            `).join('');
+        }
+        function checkFix(idx, choice, btn) {
+            const btns = document.querySelectorAll(`.fix-btn-${idx}`);
+            btns.forEach(b => b.disabled = true);
+            const exp = document.getElementById(`fix-exp-${idx}`);
+            exp.classList.remove('hidden');
+            if (choice === fixMistakeData[idx].correct) {
+                btn.className += ' border-emerald-500 bg-emerald-50 text-emerald-800 font-bold';
+                exp.className = 'text-xs font-semibold text-emerald-700';
+                exp.textContent = '✓ Chính xác! ' + fixMistakeData[idx].exp;
+                playCorrect(); addXP(5);
+            } else {
+                btn.className += ' border-rose-500 bg-rose-50 text-rose-800';
+                exp.className = 'text-xs font-semibold text-rose-600';
+                exp.textContent = '✗ Chưa đúng. ' + fixMistakeData[idx].exp;
+                playWrong();
+            }
+        }
+
+        // --- EXAM 601 DATA (40 MCQs) ---
+        const examQuestions = [
+            // I. Pronunciation
+            { sec: 'I', n: 1, q: "Choose the word in which the letter 'a' is pronounced differently.", opts: ['A. want', 'B. watch', 'C. water', 'D. what'], a: 2, exp: 'water (/ɔː/) khác với want, watch, what (/ɒ/).' },
+            { sec: 'I', n: 2, q: "Choose the word in which the letters 'ea' are pronounced differently.", opts: ['A. healthy', 'B. ready', 'C. bread', 'D. great'], a: 3, exp: 'great (/eɪ/) khác với healthy, ready, bread (/e/).' },
+            { sec: 'I', n: 3, q: 'Choose the word with a different stress pattern.', opts: ['A. lifestyle', 'B. habit', 'C. enjoy', 'D. custom'], a: 2, exp: 'enjoy nhấn âm 2; các từ còn lại nhấn âm 1.' },
+            { sec: 'I', n: 4, q: 'Choose the word with a different stress pattern.', opts: ['A. healthy', 'B. modern', 'C. active', 'D. traditional'], a: 3, exp: 'traditional nhấn âm 2; các từ còn lại nhấn âm 1.' },
+            // II. Vocab & Grammar
+            { sec: 'II', n: 5, q: 'A healthy ______ helps us feel better and have more energy.', opts: ['A. lifestyle', 'B. screen', 'C. device', 'D. generation'], a: 0, exp: 'healthy lifestyle = lối sống lành mạnh.' },
+            { sec: 'II', n: 6, q: 'My brother usually ______ household chores at the weekend.', opts: ['A. makes', 'B. does', 'C. takes', 'D. gets'], a: 1, exp: 'do household chores = làm việc nhà.' },
+            { sec: 'II', n: 7, q: 'Many teenagers spend too much time ______ social media.', opts: ['A. in', 'B. on', 'C. at', 'D. to'], a: 1, exp: 'spend time on social media.' },
+            { sec: 'II', n: 8, q: 'If you eat too much ______ food, you may become overweight.', opts: ['A. healthy', 'B. balanced', 'C. junk', 'D. nutritious'], a: 2, exp: 'junk food = đồ ăn vặt có hại cho sức khỏe.' },
+            { sec: 'II', n: 9, q: 'A balanced ______ includes different kinds of healthy food.', opts: ['A. diet', 'B. device', 'C. habit', 'D. benefit'], a: 0, exp: 'balanced diet = chế độ ăn cân bằng.' },
+            { sec: 'II', n: 10, q: 'I think people ______ use more technology in the future.', opts: ['A. are', 'B. did', 'C. will', 'D. were'], a: 2, exp: 'Dự đoán tương lai với "I think... in the future" dùng will.' },
+            { sec: 'II', n: 11, q: 'If you exercise regularly, you ______ healthier.', opts: ['A. become', 'B. became', 'C. will become', 'D. becoming'], a: 2, exp: 'Câu điều kiện loại 1: If + S + V(s/es), S + will + V.' },
+            { sec: 'II', n: 12, q: 'Unless we ______ our screen time, we may have less time for outdoor activities.', opts: ['A. reduce', 'B. will reduce', 'C. reduced', 'D. reducing'], a: 0, exp: 'Mệnh đề Unless chia hiện tại đơn (reduce), không dùng will.' },
+            { sec: 'II', n: 13, q: 'She ______ visit her grandparents next Sunday.', opts: ['A. is', 'B. will', 'C. does', 'D. has'], a: 1, exp: 'Có "next Sunday" và động từ nguyên thể "visit" -> will.' },
+            { sec: 'II', n: 14, q: 'If it ______ tomorrow, we will have a picnic in the park.', opts: ["A. doesn't rain", "B. won't rain", "C. didn't rain", 'D. not rain'], a: 0, exp: 'Mệnh đề If luôn chia hiện tại đơn -> doesn\'t rain.' },
+            { sec: 'II', n: 15, q: 'Technology makes our daily lives more ______.', opts: ['A. stress', 'B. convenient', 'C. convenience', 'D. comfortably'], a: 1, exp: 'make + O + adj -> convenient (tiện lợi).' },
+            { sec: 'II', n: 16, q: 'Unless you go to bed early, you ______ enough sleep.', opts: ["A. don't get", "B. didn't get", "C. won't get", "D. aren't getting"], a: 2, exp: 'Mệnh đề kết quả của câu điều kiện loại 1 dùng won\'t + V.' },
+            // III. Everyday English
+            { sec: 'III', n: 17, q: 'Mai: What do you usually do to stay healthy? — Nam: ______', opts: ['A. I usually go jogging in the morning.', 'B. I am twelve years old.', 'C. It is on the table.', 'D. I went there yesterday.'], a: 0, exp: 'Trả lời phù hợp về thói quen giữ gìn sức khỏe.' },
+            { sec: 'III', n: 18, q: 'Lan: I think using smartphones too much is bad for our eyes. — Hoa: ______', opts: ["A. That's a good point.", 'B. See you last week.', "C. I don't have a phone yesterday.", "D. It is my mother's."], a: 0, exp: 'That\'s a good point = Ý kiến rất hay/đúng.' },
+            // IV. Signs
+            { sec: 'IV', n: 19, q: 'What does the notice mean?', sign: 'NO PHONES DURING FAMILY MEALS', opts: ['A. People should use their phones while eating.', 'B. People must not use phones when having meals together.', 'C. People can eat whenever they want.', 'D. Families should buy new phones.'], a: 1, exp: 'Không được dùng điện thoại khi ăn cơm gia đình.' },
+            { sec: 'IV', n: 20, q: 'What does the sign mean?', sign: 'PLEASE USE THE STAIRS – SAVE ENERGY', opts: ['A. You should use the lift every time.', 'B. The stairs are closed.', 'C. People are encouraged to take the stairs.', 'D. You must turn off the lights.'], a: 2, exp: 'Khuyến khích mọi người đi cầu thang bộ để tiết kiệm năng lượng.' },
+            // V. Cloze
+            { sec: 'V', n: 21, q: 'Blank (21): First, we should eat a (21) ______ diet with fruit and vegetables.', opts: ['A. balanced', 'B. expensive', 'C. noisy', 'D. modern'], a: 0, exp: 'balanced diet = chế độ ăn cân bằng.' },
+            { sec: 'V', n: 22, q: 'Blank (22): We should also do exercise (22) ______.', opts: ['A. regular', 'B. regularly', 'C. regulation', 'D. regulate'], a: 1, exp: 'Cần trạng từ bổ nghĩa cho động từ "do exercise" -> regularly.' },
+            { sec: 'V', n: 23, q: 'Blank (23): Many teenagers spend a lot of time (23) ______ their phones.', opts: ['A. at', 'B. in', 'C. on', 'D. to'], a: 2, exp: 'spend time on their phones.' },
+            { sec: 'V', n: 24, q: 'Blank (24): If we make small changes every day, we (24) ______ feel healthier.', opts: ['A. will', 'B. are', 'C. did', 'D. were'], a: 0, exp: 'Câu điều kiện loại 1: will + feel.' },
+            { sec: 'V', n: 25, q: 'Blank (25): (25) ______ we stay up too late, we may feel tired the next day.', opts: ['A. If', 'B. Because', 'C. Although', 'D. Before'], a: 0, exp: 'Câu điều kiện loại 1 diễn tả giả định: Nếu thức khuya, ta sẽ mệt (Lưu ý: đề gốc dùng Unless nhưng xét ngữ nghĩa "If" mới chính xác).' },
+            // VI. Reading
+            { sec: 'VI', n: 26, q: 'What is the passage "LIFE IN A SMALL COMMUNITY" mainly about?', opts: ["A. Alex's school subjects", "B. Alex's family lifestyle", 'C. The history of a small town', 'D. Different kinds of computers'], a: 1, exp: 'Đoạn văn nói về lối sống đơn giản của gia đình Alex.' },
+            { sec: 'VI', n: 27, q: 'What does Alex often do after school?', opts: ['A. He plays computer games.', 'B. He visits his friends.', 'C. He helps his parents with housework.', 'D. He goes shopping.'], a: 2, exp: '"After school, I often help my parents do household chores."' },
+            { sec: 'VI', n: 28, q: "What does Alex's family usually do in the evening?", opts: ['A. They ride their bikes.', 'B. They have dinner and talk together.', 'C. They visit their grandparents.', 'D. They use social media.'], a: 1, exp: '"In the evening, we usually have dinner together and talk about our day."' },
+            { sec: 'VI', n: 29, q: "Why do Alex's parents ask his sister to limit her screen time?", opts: ['A. They want her to spend time on outdoor activities and face-to-face communication.', "B. They don't have an internet connection.", 'C. They want her to do more shopping.', 'D. They think reading books is difficult.'], a: 0, exp: 'Bố mẹ muốn trẻ có thời gian chơi ngoài trời và giao tiếp trực tiếp.' },
+            { sec: 'VI', n: 30, q: 'The word “convenient” in paragraph 3 is closest in meaning to ______.', opts: ['A. difficult', 'B. useful and easy', 'C. unhealthy', 'D. expensive'], a: 1, exp: 'convenient = hữu ích và dễ dàng/tiện lợi.' },
+            { sec: 'VI', n: 31, q: 'The word “They” in paragraph 2 refers to ______.', opts: ['A. Alex and his sister', "B. Alex's grandparents", "C. Alex's parents", 'D. children'], a: 2, exp: 'Câu trước nhắc đến "my parents".' },
+            { sec: 'VI', n: 32, q: 'What does Alex believe people should do?', opts: ['A. Stop using all technology.', 'B. Spend all their free time online.', 'C. Balance online and real-life activities.', 'D. Avoid outdoor activities.'], a: 2, exp: '"If we balance online activities with real-life activities..."' },
+            // VII. Arrangement
+            { sec: 'VII', n: 33, q: 'Order the conversation: a. Nam: That\'s a good idea... b. Mai: I go jogging... c. Nam: How do you keep fit? d. Mai: You should try it, too.', opts: ['A. c – b – a – d', 'B. b – c – d – a', 'C. c – a – b – d', 'D. a – b – c – d'], a: 0, exp: 'c hỏi -> b trả lời -> a khen/hỏi thêm -> d khuyên.' },
+            { sec: 'VII', n: 34, q: 'Order the paragraph: a. First, we should eat... b. A healthy lifestyle is important... c. Finally, getting enough sleep... d. We should also exercise...', opts: ['A. a – b – c – d', 'B. b – a – d – c', 'C. b – d – a – c', 'D. d – c – b – a'], a: 1, exp: 'b (câu chủ đề) -> a (First) -> d (also) -> c (Finally).' },
+            { sec: 'VII', n: 35, q: 'Order the conversation: a. Lan: I think I will read... b. Hoa: What will you do...? c. Lan: That sounds great... d. Hoa: That\'s a good plan...', opts: ['A. b – a – d – c', 'B. a – b – c – d', 'C. b – d – a – c', 'D. d – b – a – c'], a: 0, exp: 'b hỏi -> a trả lời -> d khen -> c đáp lại.' },
+            { sec: 'VII', n: 36, q: 'Order the paragraph: a. As a result... b. Many people use technology... c. It helps them communicate... d. However, they should not...', opts: ['A. b – c – a – d', 'B. c – b – d – a', 'C. b – d – c – a', 'D. d – a – b – c'], a: 0, exp: 'b (mở đoạn) -> c (giải thích lợi ích) -> a (kết quả) -> d (lưu ý).' },
+            // VIII. Transformation MCQ
+            { sec: 'VIII', n: 37, q: "If you don't exercise, you won't stay healthy.", opts: ["A. Unless you exercise, you won't stay healthy.", "B. Unless you don't exercise, you will stay healthy.", "C. If you exercise, you won't stay healthy.", "D. Unless you exercised, you won't stay healthy."], a: 0, exp: 'Unless = If ... not.' },
+            { sec: 'VIII', n: 38, q: 'You should exercise regularly, or you may become unhealthy.', opts: ['A. If you exercise regularly, you may become unhealthy.', "B. If you don't exercise regularly, you may become unhealthy.", 'C. Unless you exercise regularly, you will become healthier.', "D. If you didn't exercise regularly, you may become unhealthy."], a: 1, exp: 'Nên tập thể dục, nếu không sẽ không khỏe.' },
+            { sec: 'VIII', n: 39, q: 'I think people will have healthier lifestyles in the future.', opts: ['A. People had healthier lifestyles in the future.', 'B. People are having healthier lifestyles yesterday.', 'C. People will live more healthily in the future, I think.', 'D. People have healthier lifestyles last year.'], a: 2, exp: 'Viết lại tương đương giữ nguyên thì tương lai đơn.' },
+            { sec: 'VIII', n: 40, q: 'Unless you get enough sleep, you will feel tired.', opts: ['A. If you get enough sleep, you will feel tired.', "B. If you don't get enough sleep, you will feel tired.", "C. If you didn't get enough sleep, you feel tired.", 'D. If you will get enough sleep, you feel tired.'], a: 1, exp: 'Unless you get = If you don\'t get.' }
+        ];
+
+        let examScore = 0;
+        let currentExamFilter = 'ALL';
+        const answeredExam = {};
+
+        function filterExam(sec) {
+            currentExamFilter = sec;
+            document.querySelectorAll('.exam-filter-btn').forEach(b => {
+                b.className = b.textContent.startsWith(sec) || (sec === 'ALL' && b.textContent === 'Tất cả') || (sec === 'WRITING' && b.textContent.includes('Tự luận'))
+                    ? 'exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white'
+                    : 'exam-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600';
+            });
+            renderExam();
+        }
+
+        function renderExam() {
+            const mcqBox = document.getElementById('examMcqContainer');
+            const writeBox = document.getElementById('examWritingContainer');
+            if (currentExamFilter === 'WRITING') {
+                mcqBox.classList.add('hidden');
+                writeBox.classList.remove('hidden');
+                return;
+            }
+            mcqBox.classList.remove('hidden');
+            writeBox.classList.toggle('hidden', currentExamFilter !== 'ALL');
+
+            const filtered = examQuestions.filter(q => currentExamFilter === 'ALL' || q.sec === currentExamFilter);
+            mcqBox.innerHTML = filtered.map(q => {
+                const ans = answeredExam[q.n];
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Câu ${q.n}</span>
+                            <span class="text-[11px] font-semibold text-slate-400">Phần ${q.sec}</span>
+                        </div>
+                        ${q.sign ? `<div class="my-3 p-4 rounded-xl bg-amber-400 border-4 border-slate-900 text-slate-900 font-extrabold text-center tracking-wide shadow-sm">${q.sign}</div>` : ''}
+                        <p class="font-bold text-slate-800 mb-3 text-sm sm:text-base">${q.q}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${q.opts.map((opt, oi) => {
+                                let cls = 'text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition ';
+                                if (ans !== undefined) {
+                                    if (oi === q.a) cls += 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold';
+                                    else if (oi === ans) cls += 'border-rose-500 bg-rose-50 text-rose-800 font-bold';
+                                    else cls += 'border-slate-200 bg-slate-50 text-slate-400';
+                                } else {
+                                    cls += 'border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300';
+                                }
+                                return `<button ${ans !== undefined ? 'disabled' : ''} onclick="answerExam(${q.n}, ${oi})" class="${cls}">${opt}</button>`;
+                            }).join('')}
+                        </div>
+                        ${ans !== undefined ? `<p class="mt-3 text-xs font-semibold p-2.5 rounded-xl ${ans === q.a ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}"><i class="fa-solid ${ans === q.a ? 'fa-check' : 'fa-xmark'} mr-1"></i>${q.exp}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerExam(n, oi) {
+            if (answeredExam[n] !== undefined) return;
+            answeredExam[n] = oi;
+            const q = examQuestions.find(x => x.n === n);
+            if (oi === q.a) { examScore++; playCorrect(); addXP(3); } else { playWrong(); }
+            document.getElementById('examScore').textContent = examScore;
+            renderExam();
+        }
+
+        // --- TIMER ---
+        let timerSec = 3600, timerInterval = null;
+        function toggleTimer() {
+            const btn = document.getElementById('timerBtn');
+            if (timerInterval) {
+                clearInterval(timerInterval); timerInterval = null;
+                btn.textContent = 'Tiếp tục';
+            } else {
+                btn.textContent = 'Tạm dừng';
+                timerInterval = setInterval(() => {
+                    if (timerSec > 0) timerSec--;
+                    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+                    const s = String(timerSec % 60).padStart(2, '0');
+                    document.getElementById('examTimer').textContent = `${m}:${s}`;
+                }, 1000);
+            }
+        }
+
+        // --- 15 SENTENCE TRANSFORMATIONS ---
+        const writingData = [
+            { q: '1. Study harder or you will fail the exam.', prefix: 'If', ans: ['you don\'t study harder, you will fail the exam', 'you do not study harder, you will fail the exam'], sample: "If you don't study harder, you will fail the exam." },
+            { q: "2. If you don't exercise regularly, you may become overweight.", prefix: 'Unless', ans: ['you exercise regularly, you may become overweight'], sample: 'Unless you exercise regularly, you may become overweight.' },
+            { q: '3. We will go cycling tomorrow if the weather is fine.', prefix: 'Unless', ans: ['the weather is fine, we won\'t go cycling tomorrow', 'the weather is fine, we will not go cycling tomorrow'], sample: "Unless the weather is fine, we won't go cycling tomorrow." },
+            { q: "4. Don't eat too much fast food, or you will have health problems.", prefix: 'If', ans: ['you eat too much fast food, you will have health problems'], sample: 'If you eat too much fast food, you will have health problems.' },
+            { q: '5. If you get enough sleep, you will feel better.', prefix: 'Unless', ans: ['you get enough sleep, you won\'t feel better', 'you get enough sleep, you will not feel better'], sample: "Unless you get enough sleep, you won't feel better." },
+            { q: '6. My brother plans to take up jogging next month.', prefix: 'My brother will', ans: ['take up jogging next month'], sample: 'My brother will take up jogging next month.' },
+            { q: '7. Perhaps people will have healthier lifestyles in the future.', prefix: 'People may', ans: ['have healthier lifestyles in the future'], sample: 'People may have healthier lifestyles in the future.' },
+            { q: '8. You should spend less time on social media.', prefix: "You shouldn't", ans: ['spend too much time on social media', 'spend so much time on social media'], sample: "You shouldn't spend too much time on social media." },
+            { q: '9. If we use electronic devices too much, our eyes may become tired.', prefix: 'Unless', ans: ['we stop using electronic devices too much, our eyes may become tired', 'we reduce using electronic devices, our eyes may become tired'], sample: 'Unless we limit our use of electronic devices, our eyes may become tired.' },
+            { q: '10. Hurry up, or you will miss the bus.', prefix: 'If', ans: ['you don\'t hurry up, you will miss the bus', 'you do not hurry up, you will miss the bus'], sample: "If you don't hurry up, you will miss the bus." },
+            { q: '11. It is important to have a balanced diet.', prefix: 'You should', ans: ['have a balanced diet'], sample: 'You should have a balanced diet.' },
+            { q: '12. She will feel stressed if she has too much work.', prefix: 'Unless', ans: ['she has less work, she will feel stressed'], sample: 'Unless she has less work, she will feel stressed.' },
+            { q: "13. We won't have enough energy if we don't eat nutritious food.", prefix: 'Unless', ans: ['we eat nutritious food, we won\'t have enough energy'], sample: "Unless we eat nutritious food, we won't have enough energy." },
+            { q: '14. My father intends to cook dinner tonight.', prefix: 'My father will', ans: ['cook dinner tonight'], sample: 'My father will cook dinner tonight.' },
+            { q: "15. If you don't change your unhealthy habits, you won't feel better.", prefix: 'Unless', ans: ['you change your unhealthy habits, you won\'t feel better'], sample: "Unless you change your unhealthy habits, you won't feel better." }
+        ];
+
+        function renderWriting() {
+            document.getElementById('writingList').innerHTML = writingData.map((w, i) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                    <p class="font-bold text-sm text-slate-800">${w.q}</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-indigo-700 text-sm">→ ${w.prefix}</span>
+                        <input id="w-in-${i}" type="text" placeholder="Nhập phần còn lại của câu..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="checkWriting(${i})" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">Kiểm tra</button>
+                        <button onclick="document.getElementById('w-ans-${i}').classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Xem đáp án</button>
+                    </div>
+                    <p id="w-fb-${i}" class="text-xs font-semibold"></p>
+                    <p id="w-ans-${i}" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 p-2 rounded-lg">Đáp án mẫu: ${w.sample}</p>
+                </div>
+            `).join('');
+        }
+
+        function checkWriting(i) {
+            const val = document.getElementById(`w-in-${i}`).value.trim().toLowerCase().replace(/[.]+$/, '');
+            const fb = document.getElementById(`w-fb-${i}`);
+            const ok = writingData[i].ans.some(a => val === a.toLowerCase());
+            if (ok) {
+                fb.className = 'text-xs font-semibold text-emerald-600';
+                fb.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i>Chính xác! +10 XP';
+                playCorrect(); addXP(10);
+            } else {
+                fb.className = 'text-xs font-semibold text-rose-600';
+                fb.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i>Chưa khớp hoàn toàn. Hãy nhấn "Xem đáp án" để đối chiếu nhé!';
+                playWrong();
+            }
+        }
+
+        // --- INIT ---
+        window.onload = function() {
+            renderTopicPills();
+            renderVocab();
+            renderScramble();
+            initMatchingGame();
+            renderVocabQuiz();
+            renderFixMistake();
+            renderExam();
+            renderWriting();
+        };
+    </script>
+</body>
+</html>
